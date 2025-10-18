@@ -4,8 +4,8 @@ G="\e[32m"
 Y="\e[33m"
 N="\e[0m"
 
-echo "This script is started execution at : $TIMESTAMP" &>> $LOGFILE
-TIMESTAMP=$(date)
+echo "This script is started execution at : $TIMESTAMP" 
+TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')"
 LOGFILE="/tmp/$0-$TIMESTAMP.log"
 VALIDATE(){
     if [ $1 -ne 0 ]
@@ -16,14 +16,15 @@ VALIDATE(){
     fi
 }
 
-dnf module disable nodejs -y &>> $LOGFILE
-VALIDATE $? "disabling nodejs"
+sudo dnf update -y &>> $LOGFILE
 
-dnf module enable nodejs:18 -y &>> $LOGFILE
-VALIDATE $? "enabling nodejs"
+sudo dnf install curl -y  
 
-dnf install nodejs -y &>> $LOGFILE
 VALIDATE $? "installing nodejs"
+
+sudo dnf install -y nodejs
+
+
 
 useradd roboshop &>> $LOGFILE
 VALIDATE $? "creating user"
@@ -33,6 +34,8 @@ VALIDATE $? "creating directory"
 
 curl -o /tmp/catalogue.zip https://roboshop-builds.s3.amazonaws.com/catalogue.zip &>> $LOGFILE
 VALIDATE $? "download link"
+
+yum install unzip -y &>> $LOGFILE
 
 unzip /tmp/catalogue.zip &>> $LOGFILE
 VALIDATE $? "unzip the catalouge"
